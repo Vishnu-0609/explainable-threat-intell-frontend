@@ -1,0 +1,670 @@
+{
+    "evidenceSources": [
+      {
+        "id": "src_001",
+        "name": "AlienVault OTX",
+        "type": "threat_intelligence",
+        "active": true
+      },
+      {
+        "id": "src_002",
+        "name": "Sigma Rule: Suspicious PowerShell",
+        "type": "sigma_rule",
+        "active": true
+      },
+      {
+        "id": "src_003",
+        "name": "Network Behavioral Analysis",
+        "type": "behavioral_analysis",
+        "active": true
+      },
+      {
+        "id": "src_004",
+        "name": "VirusTotal Intelligence",
+        "type": "reputation_database",
+        "active": true
+      },
+      {
+        "id": "src_005",
+        "name": "Emerging Threats Feed",
+        "type": "threat_intelligence",
+        "active": true
+      },
+      {
+        "id": "src_006",
+        "name": "Sigma Rule: Credential Dumping",
+        "type": "sigma_rule",
+        "active": true
+      },
+      {
+        "id": "src_007",
+        "name": "DNS Query Analysis",
+        "type": "behavioral_analysis",
+        "active": true
+      },
+      {
+        "id": "src_008",
+        "name": "AbuseIPDB",
+        "type": "reputation_database",
+        "active": true
+      }
+    ],
+    "techniques": [
+      {
+        "id": "T1071.001",
+        "name": "Application Layer Protocol: Web Protocols",
+        "tactic": "Command and Control",
+        "description": "Adversaries may communicate using application layer protocols associated with web traffic to avoid detection.",
+        "detection_count": 15
+      },
+      {
+        "id": "T1566.001",
+        "name": "Phishing: Spearphishing Attachment",
+        "tactic": "Initial Access",
+        "description": "Adversaries may send spearphishing emails with a malicious attachment in an attempt to gain access.",
+        "detection_count": 8
+      },
+      {
+        "id": "T1059.001",
+        "name": "Command and Scripting Interpreter: PowerShell",
+        "tactic": "Execution",
+        "description": "Adversaries may abuse PowerShell commands and scripts for execution.",
+        "detection_count": 22
+      },
+      {
+        "id": "T1003.001",
+        "name": "OS Credential Dumping: LSASS Memory",
+        "tactic": "Credential Access",
+        "description": "Adversaries may attempt to access credential material stored in LSASS process memory.",
+        "detection_count": 12
+      },
+      {
+        "id": "T1055",
+        "name": "Process Injection",
+        "tactic": "Defense Evasion",
+        "description": "Adversaries may inject code into processes to evade process-based defenses.",
+        "detection_count": 9
+      },
+      {
+        "id": "T1021.001",
+        "name": "Remote Services: Remote Desktop Protocol",
+        "tactic": "Lateral Movement",
+        "description": "Adversaries may use RDP to remotely control systems.",
+        "detection_count": 6
+      },
+      {
+        "id": "T1048.003",
+        "name": "Exfiltration Over Alternative Protocol",
+        "tactic": "Exfiltration",
+        "description": "Adversaries may steal data by exfiltrating it over an unencrypted network protocol.",
+        "detection_count": 5
+      },
+      {
+        "id": "T1110.003",
+        "name": "Brute Force: Password Spraying",
+        "tactic": "Credential Access",
+        "description": "Adversaries may use a single or small list of commonly used passwords against many accounts.",
+        "detection_count": 11
+      },
+      {
+        "id": "T1518.001",
+        "name": "Software Discovery: Security Software Discovery",
+        "tactic": "Discovery",
+        "description": "Adversaries may attempt to get information about registered security software.",
+        "detection_count": 7
+      },
+      {
+        "id": "T1547.001",
+        "name": "Boot or Logon Autostart Execution: Registry Run Keys",
+        "tactic": "Persistence",
+        "description": "Adversaries may achieve persistence by adding programs to startup folders.",
+        "detection_count": 4
+      }
+    ],
+    "iocs": [
+      {
+        "id": "ioc_001",
+        "value": "185.220.101.1",
+        "type": "ip",
+        "risk_level": "high",
+        "confidence": 92,
+        "status": "active",
+        "explainability": "This IP address is a known Tor exit node that has been observed in multiple C2 communications. Network behavioral analysis detected encrypted traffic patterns consistent with data exfiltration. AlienVault OTX reports 47 malware samples communicating with this IP. The traffic pattern shows regular beaconing behavior every 60 seconds, typical of advanced persistent threat (APT) command and control infrastructure.",
+        "first_seen": "2024-01-15T08:30:00Z",
+        "last_seen": "2024-01-27T14:22:00Z"
+      },
+      {
+        "id": "ioc_002",
+        "value": "malware-distribution.xyz",
+        "type": "domain",
+        "risk_level": "critical",
+        "confidence": 95,
+        "status": "active",
+        "explainability": "Newly registered domain (3 days old) with suspicious WHOIS privacy protection. DNS analysis shows this domain serves different payloads based on User-Agent strings, indicating targeted malware distribution. VirusTotal reports 15 security vendors flagging this domain. The domain uses fast-flux DNS techniques to evade takedown attempts, rotating through 20+ IP addresses hourly.",
+        "first_seen": "2024-01-25T10:15:00Z",
+        "last_seen": "2024-01-27T18:45:00Z"
+      },
+      {
+        "id": "ioc_003",
+        "value": "a3c5d9e8f7b2c1a4d6e7f8a9b0c1d2e3",
+        "type": "hash",
+        "risk_level": "critical",
+        "confidence": 98,
+        "status": "active",
+        "explainability": "SHA256 hash identified as Emotet banking trojan variant. Static analysis reveals sophisticated anti-debugging techniques and VM detection. The malware establishes persistence via registry run keys and communicates with multiple C2 servers. Behavioral analysis shows credential harvesting capabilities targeting banking applications. This sample has been observed in recent phishing campaigns targeting financial institutions.",
+        "first_seen": "2024-01-20T12:00:00Z",
+        "last_seen": "2024-01-27T16:30:00Z"
+      },
+      {
+        "id": "ioc_004",
+        "value": "192.168.100.50",
+        "type": "ip",
+        "risk_level": "medium",
+        "confidence": 78,
+        "status": "investigating",
+        "explainability": "Internal IP showing lateral movement attempts. Sigma rule detected suspicious PowerShell execution attempting to enumerate Active Directory. The host performed port scanning across multiple subnets and attempted RDP connections to 12 different systems. LSASS memory access was detected, indicating potential credential dumping activity.",
+        "first_seen": "2024-01-26T09:45:00Z",
+        "last_seen": "2024-01-27T11:20:00Z"
+      },
+      {
+        "id": "ioc_005",
+        "value": "phishing-secure-bank.com",
+        "type": "domain",
+        "risk_level": "high",
+        "confidence": 89,
+        "status": "active",
+        "explainability": "Typosquatting domain mimicking a legitimate financial institution. SSL certificate issued within the last 48 hours. The domain hosts a credential harvesting page that perfectly clones the legitimate bank login portal. Email threat intelligence links this domain to a spearphishing campaign targeting 500+ corporate email addresses.",
+        "first_seen": "2024-01-24T14:30:00Z",
+        "last_seen": "2024-01-27T19:10:00Z"
+      },
+      {
+        "id": "ioc_006",
+        "value": "http://malicious-cdn.net/payload.exe",
+        "type": "url",
+        "risk_level": "high",
+        "confidence": 91,
+        "status": "active",
+        "explainability": "URL serving polymorphic malware that changes hash every 2 hours. The payload exhibits fileless execution techniques, running entirely in memory. Network analysis shows the executable downloads additional modules from encrypted channels. This URL has been referenced in multiple exploit kits.",
+        "first_seen": "2024-01-23T16:20:00Z",
+        "last_seen": "2024-01-27T15:55:00Z"
+      },
+      {
+        "id": "ioc_007",
+        "value": "203.0.113.42",
+        "type": "ip",
+        "risk_level": "medium",
+        "confidence": 75,
+        "status": "active",
+        "explainability": "IP address showing password spraying activity across multiple services. Failed authentication attempts detected from this source targeting Office365, VPN gateway, and internal SSH services. The attack uses common passwords with a 30-minute delay between attempts to evade account lockout policies.",
+        "first_seen": "2024-01-26T11:00:00Z",
+        "last_seen": "2024-01-27T13:40:00Z"
+      },
+      {
+        "id": "ioc_008",
+        "value": "b4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9",
+        "type": "hash",
+        "risk_level": "low",
+        "confidence": 65,
+        "status": "inactive",
+        "explainability": "Potentially unwanted program (PUP) that modifies browser settings. While not strictly malicious, this software exhibits adware behavior and has been bundled with legitimate software installers. Static analysis shows no destructive capabilities but aggressive data collection practices.",
+        "first_seen": "2024-01-18T10:00:00Z",
+        "last_seen": "2024-01-22T08:00:00Z"
+      }
+    ],
+    "behaviors": [
+      {
+        "id": "bhv_001",
+        "ioc_id": "ioc_001",
+        "description": "Established encrypted C2 channel on port 443 with 60-second beacon interval",
+        "timestamp": "2024-01-27T14:22:00Z"
+      },
+      {
+        "id": "bhv_002",
+        "ioc_id": "ioc_001",
+        "description": "Attempted data exfiltration - 250MB transferred over 3 hours",
+        "timestamp": "2024-01-27T12:15:00Z"
+      },
+      {
+        "id": "bhv_003",
+        "ioc_id": "ioc_001",
+        "description": "DNS tunneling detected - encoded data in DNS queries",
+        "timestamp": "2024-01-27T10:30:00Z"
+      },
+      {
+        "id": "bhv_004",
+        "ioc_id": "ioc_002",
+        "description": "Served different payloads based on User-Agent (targeting Windows/macOS)",
+        "timestamp": "2024-01-27T18:45:00Z"
+      },
+      {
+        "id": "bhv_005",
+        "ioc_id": "ioc_002",
+        "description": "Fast-flux DNS rotation detected - 23 IP changes in 24 hours",
+        "timestamp": "2024-01-27T16:20:00Z"
+      },
+      {
+        "id": "bhv_006",
+        "ioc_id": "ioc_003",
+        "description": "Registry persistence established in HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "timestamp": "2024-01-27T16:30:00Z"
+      },
+      {
+        "id": "bhv_007",
+        "ioc_id": "ioc_003",
+        "description": "Process injection into explorer.exe detected",
+        "timestamp": "2024-01-27T16:25:00Z"
+      },
+      {
+        "id": "bhv_008",
+        "ioc_id": "ioc_003",
+        "description": "Credential harvesting - targeted browser password stores",
+        "timestamp": "2024-01-27T16:20:00Z"
+      },
+      {
+        "id": "bhv_009",
+        "ioc_id": "ioc_004",
+        "description": "PowerShell executed with \"-enc\" flag to decode base64 payload",
+        "timestamp": "2024-01-27T11:20:00Z"
+      },
+      {
+        "id": "bhv_010",
+        "ioc_id": "ioc_004",
+        "description": "LSASS memory access attempt via comsvcs.dll",
+        "timestamp": "2024-01-27T11:15:00Z"
+      },
+      {
+        "id": "bhv_011",
+        "ioc_id": "ioc_004",
+        "description": "Port scan detected across 192.168.0.0/16 subnet",
+        "timestamp": "2024-01-27T10:50:00Z"
+      },
+      {
+        "id": "bhv_012",
+        "ioc_id": "ioc_005",
+        "description": "Credential harvesting form submission detected",
+        "timestamp": "2024-01-27T19:10:00Z"
+      },
+      {
+        "id": "bhv_013",
+        "ioc_id": "ioc_006",
+        "description": "Downloaded secondary payload from encrypted channel",
+        "timestamp": "2024-01-27T15:55:00Z"
+      },
+      {
+        "id": "bhv_014",
+        "ioc_id": "ioc_006",
+        "description": "Fileless execution - entire payload ran in memory without disk write",
+        "timestamp": "2024-01-27T15:50:00Z"
+      },
+      {
+        "id": "bhv_015",
+        "ioc_id": "ioc_007",
+        "description": "Password spray attack - 500 accounts tested with \"Winter2024!\"",
+        "timestamp": "2024-01-27T13:40:00Z"
+      }
+    ],
+    "alerts": [
+      {
+        "id": "alert_001",
+        "ioc_id": "ioc_001",
+        "behavior": "C2 communication detected with known Tor exit node",
+        "risk_level": "high",
+        "detected_at": "2024-01-27T14:22:00Z"
+      },
+      {
+        "id": "alert_002",
+        "ioc_id": "ioc_001",
+        "behavior": "Data exfiltration attempt over encrypted channel",
+        "risk_level": "high",
+        "detected_at": "2024-01-27T12:15:00Z"
+      },
+      {
+        "id": "alert_003",
+        "ioc_id": "ioc_002",
+        "behavior": "Malware distribution domain accessed by endpoint",
+        "risk_level": "critical",
+        "detected_at": "2024-01-27T18:45:00Z"
+      },
+      {
+        "id": "alert_004",
+        "ioc_id": "ioc_003",
+        "behavior": "Emotet banking trojan execution detected",
+        "risk_level": "critical",
+        "detected_at": "2024-01-27T16:30:00Z"
+      },
+      {
+        "id": "alert_005",
+        "ioc_id": "ioc_003",
+        "behavior": "Process injection into system process detected",
+        "risk_level": "critical",
+        "detected_at": "2024-01-27T16:25:00Z"
+      },
+      {
+        "id": "alert_006",
+        "ioc_id": "ioc_004",
+        "behavior": "Suspicious PowerShell with encoded payload",
+        "risk_level": "medium",
+        "detected_at": "2024-01-27T11:20:00Z"
+      },
+      {
+        "id": "alert_007",
+        "ioc_id": "ioc_004",
+        "behavior": "LSASS memory access - potential credential dumping",
+        "risk_level": "high",
+        "detected_at": "2024-01-27T11:15:00Z"
+      },
+      {
+        "id": "alert_008",
+        "ioc_id": "ioc_004",
+        "behavior": "Internal network scanning detected",
+        "risk_level": "medium",
+        "detected_at": "2024-01-27T10:50:00Z"
+      },
+      {
+        "id": "alert_009",
+        "ioc_id": "ioc_005",
+        "behavior": "Phishing domain access detected",
+        "risk_level": "high",
+        "detected_at": "2024-01-27T19:10:00Z"
+      },
+      {
+        "id": "alert_010",
+        "ioc_id": "ioc_006",
+        "behavior": "Malicious URL accessed - payload downloaded",
+        "risk_level": "high",
+        "detected_at": "2024-01-27T15:55:00Z"
+      },
+      {
+        "id": "alert_011",
+        "ioc_id": "ioc_007",
+        "behavior": "Password spray attack detected",
+        "risk_level": "medium",
+        "detected_at": "2024-01-27T13:40:00Z"
+      },
+      {
+        "id": "alert_012",
+        "ioc_id": "ioc_001",
+        "behavior": "DNS tunneling detected",
+        "risk_level": "medium",
+        "detected_at": "2024-01-27T10:30:00Z"
+      },
+      {
+        "id": "alert_013",
+        "ioc_id": "ioc_002",
+        "behavior": "Fast-flux DNS evasion technique observed",
+        "risk_level": "medium",
+        "detected_at": "2024-01-27T16:20:00Z"
+      },
+      {
+        "id": "alert_014",
+        "ioc_id": "ioc_003",
+        "behavior": "Credential harvesting activity detected",
+        "risk_level": "critical",
+        "detected_at": "2024-01-27T16:20:00Z"
+      },
+      {
+        "id": "alert_015",
+        "ioc_id": "ioc_006",
+        "behavior": "Fileless malware execution detected",
+        "risk_level": "high",
+        "detected_at": "2024-01-27T15:50:00Z"
+      }
+    ],
+    "ioc_techniques": [
+      { "ioc_id": "ioc_001", "technique_id": "T1071.001" },
+      { "ioc_id": "ioc_001", "technique_id": "T1048.003" },
+      { "ioc_id": "ioc_002", "technique_id": "T1566.001" },
+      { "ioc_id": "ioc_003", "technique_id": "T1059.001" },
+      { "ioc_id": "ioc_003", "technique_id": "T1055" },
+      { "ioc_id": "ioc_003", "technique_id": "T1547.001" },
+      { "ioc_id": "ioc_003", "technique_id": "T1003.001" },
+      { "ioc_id": "ioc_004", "technique_id": "T1059.001" },
+      { "ioc_id": "ioc_004", "technique_id": "T1003.001" },
+      { "ioc_id": "ioc_004", "technique_id": "T1021.001" },
+      { "ioc_id": "ioc_004", "technique_id": "T1518.001" },
+      { "ioc_id": "ioc_005", "technique_id": "T1566.001" },
+      { "ioc_id": "ioc_006", "technique_id": "T1055" },
+      { "ioc_id": "ioc_007", "technique_id": "T1110.003" }
+    ],
+    "ioc_evidence": [
+      {
+        "ioc_id": "ioc_001",
+        "source_id": "src_001",
+        "evidence_type": "threat_intel",
+        "evidence_data": {
+          "reputation_score": 8,
+          "reports": 47,
+          "tags": ["tor", "c2", "apt"]
+        },
+        "timestamp": "2024-01-27T14:22:00Z"
+      },
+      {
+        "ioc_id": "ioc_001",
+        "source_id": "src_003",
+        "evidence_type": "behavioral",
+        "evidence_data": {
+          "beacon_interval": 60,
+          "encrypted": true,
+          "protocol": "https"
+        },
+        "timestamp": "2024-01-27T14:22:00Z"
+      },
+      {
+        "ioc_id": "ioc_001",
+        "source_id": "src_008",
+        "evidence_type": "reputation",
+        "evidence_data": {
+          "confidence": 100,
+          "abuse_reports": 23
+        },
+        "timestamp": "2024-01-27T14:22:00Z"
+      },
+      {
+        "ioc_id": "ioc_002",
+        "source_id": "src_004",
+        "evidence_type": "reputation",
+        "evidence_data": {
+          "detections": 15,
+          "vendors": ["Kaspersky", "Sophos", "ESET"]
+        },
+        "timestamp": "2024-01-27T18:45:00Z"
+      },
+      {
+        "ioc_id": "ioc_002",
+        "source_id": "src_007",
+        "evidence_type": "behavioral",
+        "evidence_data": {
+          "fast_flux": true,
+          "ip_rotation_count": 23
+        },
+        "timestamp": "2024-01-27T16:20:00Z"
+      },
+      {
+        "ioc_id": "ioc_003",
+        "source_id": "src_004",
+        "evidence_type": "reputation",
+        "evidence_data": {
+          "malware_family": "Emotet",
+          "first_submission": "2024-01-20"
+        },
+        "timestamp": "2024-01-27T16:30:00Z"
+      },
+      {
+        "ioc_id": "ioc_003",
+        "source_id": "src_002",
+        "evidence_type": "sigma_detection",
+        "evidence_data": {
+          "rule": "PowerShell Execution",
+          "severity": "high"
+        },
+        "timestamp": "2024-01-27T16:25:00Z"
+      },
+      {
+        "ioc_id": "ioc_004",
+        "source_id": "src_002",
+        "evidence_type": "sigma_detection",
+        "evidence_data": {
+          "rule": "Encoded PowerShell Command",
+          "severity": "medium"
+        },
+        "timestamp": "2024-01-27T11:20:00Z"
+      },
+      {
+        "ioc_id": "ioc_004",
+        "source_id": "src_006",
+        "evidence_type": "sigma_detection",
+        "evidence_data": {
+          "rule": "LSASS Memory Access",
+          "severity": "high"
+        },
+        "timestamp": "2024-01-27T11:15:00Z"
+      },
+      {
+        "ioc_id": "ioc_005",
+        "source_id": "src_005",
+        "evidence_type": "threat_intel",
+        "evidence_data": {
+          "campaign": "BEC Q1 2024",
+          "targets": 500
+        },
+        "timestamp": "2024-01-27T19:10:00Z"
+      },
+      {
+        "ioc_id": "ioc_006",
+        "source_id": "src_004",
+        "evidence_type": "reputation",
+        "evidence_data": {
+          "polymorphic": true,
+          "exploit_kit": "RIG"
+        },
+        "timestamp": "2024-01-27T15:55:00Z"
+      },
+      {
+        "ioc_id": "ioc_007",
+        "source_id": "src_003",
+        "evidence_type": "behavioral",
+        "evidence_data": {
+          "attack_type": "password_spray",
+          "accounts_targeted": 500
+        },
+        "timestamp": "2024-01-27T13:40:00Z"
+      }
+    ],
+    "countermeasures": [
+      {
+        "id": "cm_001",
+        "technique_id": "T1071.001",
+        "action": "Block C2 domains at DNS level and implement SSL/TLS inspection",
+        "priority": 5
+      },
+      {
+        "id": "cm_002",
+        "technique_id": "T1071.001",
+        "action": "Deploy network monitoring for anomalous HTTPS beacon patterns",
+        "priority": 4
+      },
+      {
+        "id": "cm_003",
+        "technique_id": "T1566.001",
+        "action": "Enable email attachment sandboxing and macro blocking policies",
+        "priority": 5
+      },
+      {
+        "id": "cm_004",
+        "technique_id": "T1566.001",
+        "action": "Implement SPF, DKIM, and DMARC email authentication",
+        "priority": 4
+      },
+      {
+        "id": "cm_005",
+        "technique_id": "T1059.001",
+        "action": "Enable PowerShell logging and implement Constrained Language Mode",
+        "priority": 5
+      },
+      {
+        "id": "cm_006",
+        "technique_id": "T1059.001",
+        "action": "Deploy application whitelisting to prevent unauthorized script execution",
+        "priority": 4
+      },
+      {
+        "id": "cm_007",
+        "technique_id": "T1003.001",
+        "action": "Enable LSA protection and Credential Guard on Windows systems",
+        "priority": 5
+      },
+      {
+        "id": "cm_008",
+        "technique_id": "T1003.001",
+        "action": "Restrict access to LSASS process and monitor for suspicious access",
+        "priority": 5
+      },
+      {
+        "id": "cm_009",
+        "technique_id": "T1055",
+        "action": "Deploy EDR solution with process injection detection capabilities",
+        "priority": 4
+      },
+      {
+        "id": "cm_010",
+        "technique_id": "T1055",
+        "action": "Enable tamper protection and behavior monitoring",
+        "priority": 3
+      },
+      {
+        "id": "cm_011",
+        "technique_id": "T1021.001",
+        "action": "Implement network segmentation and restrict RDP access",
+        "priority": 4
+      },
+      {
+        "id": "cm_012",
+        "technique_id": "T1021.001",
+        "action": "Enforce MFA for all remote access protocols",
+        "priority": 5
+      },
+      {
+        "id": "cm_013",
+        "technique_id": "T1048.003",
+        "action": "Monitor for unusual outbound traffic patterns and data volumes",
+        "priority": 4
+      },
+      {
+        "id": "cm_014",
+        "technique_id": "T1048.003",
+        "action": "Implement DLP policies to prevent unauthorized data transfers",
+        "priority": 5
+      },
+      {
+        "id": "cm_015",
+        "technique_id": "T1110.003",
+        "action": "Enable account lockout policies and implement rate limiting",
+        "priority": 5
+      },
+      {
+        "id": "cm_016",
+        "technique_id": "T1110.003",
+        "action": "Deploy advanced threat protection with brute force detection",
+        "priority": 4
+      },
+      {
+        "id": "cm_017",
+        "technique_id": "T1518.001",
+        "action": "Monitor for security software enumeration attempts",
+        "priority": 3
+      },
+      {
+        "id": "cm_018",
+        "technique_id": "T1547.001",
+        "action": "Monitor registry run keys and startup folder modifications",
+        "priority": 4
+      },
+      {
+        "id": "cm_019",
+        "technique_id": "T1547.001",
+        "action": "Implement baseline monitoring for persistence mechanisms",
+        "priority": 3
+      }
+    ]
+  }
+  
