@@ -5,6 +5,8 @@ import IOCAnalysis from './pages/IOCAnalysis';
 import Alerts from './pages/Alerts';
 import MITREAttack from './pages/MITREAttack';
 import DataSources from './pages/DataSources';
+import InfraPivot from './pages/InfraPivot';
+import GeoMap from './pages/GeoMap';
 
 function App() {
   return (
@@ -16,6 +18,8 @@ function App() {
           <Route path="/alerts" element={<Alerts />} />
           <Route path="/mitre" element={<MITREAttack />} />
           <Route path="/sources" element={<DataSources />} />
+          <Route path="/pivot" element={<InfraPivot />} />
+          <Route path="/geomap" element={<GeoMap />} />
         </Routes>
       </Layout>
     </Router>

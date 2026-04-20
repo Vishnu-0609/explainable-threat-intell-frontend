@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Grid3x3, TrendingUp } from 'lucide-react';
+import { Grid3x3, TrendingUp, Download, Layers } from 'lucide-react';
 
 const TACTICS = [
   'Reconnaissance',
@@ -18,11 +18,34 @@ const TACTICS = [
   'Impact',
 ];
 
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 export default function MITREAttack() {
   const [techniques, setTechniques] = useState([]);
   const [tactics, setTactics] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedTactic, setSelectedTactic] = useState(null);
+  const [exportingHeatmap, setExportingHeatmap] = useState(false);
+
+  const exportNavigatorLayer = async () => {
+    setExportingHeatmap(true);
+    try {
+      const res = await fetch(`${API}/api/mitre/heatmap`);
+      if (!res.ok) throw new Error('Failed to fetch heatmap');
+      const data = await res.json();
+      const blob = new Blob([JSON.stringify(data.layer, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `attack-layer-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      console.error('Export failed:', e);
+    } finally {
+      setExportingHeatmap(false);
+    }
+  };
 
   useEffect(() => {
     loadTechniques();
@@ -32,8 +55,8 @@ export default function MITREAttack() {
     try {
       setLoading(true);
       const [techResponse, tacticResponse] = await Promise.all([
-        fetch('http://localhost:5000/api/mitre'),
-        fetch('http://localhost:5000/api/mitre/tactics')
+        fetch(`${API}/api/mitre`),
+        fetch(`${API}/api/mitre/tactics`)
       ]);
 
       if (techResponse.ok) {
@@ -97,9 +120,30 @@ export default function MITREAttack() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-white">MITRE ATT&CK Visualization</h1>
-        <p className="text-slate-400 mt-1">Tactical coverage and technique detection heatmap</p>
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h1 className="text-3xl font-bold text-white">MITRE ATT&CK Visualization</h1>
+          <p className="text-slate-400 mt-1">Tactical coverage and technique detection heatmap</p>
+        </div>
+        <div className="flex gap-2">
+          <a
+            href="https://mitre-attack.github.io/attack-navigator/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center space-x-2 px-4 py-2 rounded-lg border border-slate-700 text-slate-400 hover:text-white hover:border-slate-500 text-sm transition-all"
+          >
+            <Layers className="w-4 h-4" />
+            <span>Open Navigator</span>
+          </a>
+          <button
+            onClick={exportNavigatorLayer}
+            disabled={exportingHeatmap || techniques.length === 0}
+            className="flex items-center space-x-2 px-4 py-2 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20 text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Download className="w-4 h-4" />
+            <span>{exportingHeatmap ? 'Exporting...' : 'Export ATT\u0026CK Layer'}</span>
+          </button>
+        </div>
       </div>
 
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">

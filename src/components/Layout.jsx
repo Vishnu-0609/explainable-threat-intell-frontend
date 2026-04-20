@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Shield, Home, Search, Bell, Grid3x3, Database } from 'lucide-react';
+import { Shield, Home, Search, Bell, Grid3x3, Database, Network, Globe } from 'lucide-react';
 
 export default function Layout({ children }) {
   const location = useLocation();
@@ -7,10 +7,13 @@ export default function Layout({ children }) {
   const navItems = [
     { path: '/', icon: Home, label: 'Overview' },
     { path: '/analyze', icon: Search, label: 'IOC Analysis' },
-    { path: '/alerts', icon: Bell, label: 'Real-time Alerts' },
+    { path: '/pivot', icon: Network, label: 'Infra Pivot' },
+    { path: '/geomap', icon: Globe, label: 'Geo Map' },
+    { path: '/alerts', icon: Bell, label: 'Alerts' },
     { path: '/mitre', icon: Grid3x3, label: 'MITRE ATT&CK' },
     { path: '/sources', icon: Database, label: 'Data Sources' },
   ];
+
 
   return (
     <div className="min-h-screen bg-slate-950">

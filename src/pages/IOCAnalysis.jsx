@@ -60,7 +60,8 @@ export default function IOCAnalysis() {
     setActiveTab('detection');
 
     try {
-      const response = await fetch(`http://localhost:5000/api/analyze?ioc=${encodeURIComponent(iocInput.trim())}`);
+      const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      const response = await fetch(`${baseUrl}/api/analyze?ioc=${encodeURIComponent(iocInput.trim())}`);
 
       if (!response.ok) {
         throw new Error('Failed to fetch data from analysis server');
@@ -319,6 +320,124 @@ export default function IOCAnalysis() {
 
                   {/* Automated Detection Rules (Differentiator) */}
                   <RuleDisplay rules={data.detection_rules} />
+
+                  {/* CVE Vulnerabilities (Verified Sources Only) */}
+                  {data.cves && data.cves.length > 0 && (
+                    <div className="relative overflow-hidden bg-slate-900/60 border border-amber-500/20 rounded-2xl p-6">
+                      <div className="absolute top-0 right-0 -mr-8 -mt-8 w-40 h-40 bg-amber-500/5 rounded-full blur-[80px]"></div>
+                      <div className="relative z-10">
+                        <div className="flex items-center space-x-3 mb-5">
+                          <div className="bg-amber-500/10 p-2.5 rounded-xl border border-amber-500/20">
+                            <span className="text-xl">🛡️</span>
+                          </div>
+                          <div>
+                            <h3 className="text-white font-bold text-lg">Associated Vulnerabilities</h3>
+                            <p className="text-amber-400/70 text-xs uppercase tracking-widest font-bold mt-0.5">
+                              {data.cves.length} CVE{data.cves.length > 1 ? 's' : ''} · NVD Validated · Extracted from Verified Sources Only
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="space-y-4">
+                          {data.cves.map((cve, idx) => {
+                            const severityColors = {
+                              CRITICAL: { bg: 'bg-red-500/15', border: 'border-red-500/30', text: 'text-red-400', badge: 'bg-red-500/20 text-red-300 border-red-500/30' },
+                              HIGH:     { bg: 'bg-orange-500/15', border: 'border-orange-500/30', text: 'text-orange-400', badge: 'bg-orange-500/20 text-orange-300 border-orange-500/30' },
+                              MEDIUM:   { bg: 'bg-yellow-500/15', border: 'border-yellow-500/30', text: 'text-yellow-400', badge: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30' },
+                              LOW:      { bg: 'bg-blue-500/15', border: 'border-blue-500/30', text: 'text-blue-400', badge: 'bg-blue-500/20 text-blue-300 border-blue-500/30' }
+                            };
+                            const sc = severityColors[cve.severity] || severityColors.MEDIUM;
+
+                            return (
+                              <div key={idx} className={`${sc.bg} border ${sc.border} rounded-xl p-5 transition-all hover:scale-[1.005]`}>
+                                <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 mb-3">
+                                  <div className="flex items-center space-x-3">
+                                    <a
+                                      href={`https://nvd.nist.gov/vuln/detail/${cve.id}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className={`font-mono font-bold text-base ${sc.text} hover:underline`}
+                                    >
+                                      {cve.id}
+                                    </a>
+                                    <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase border ${sc.badge}`}>
+                                      {cve.severity}
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center space-x-3">
+                                    {cve.cvssScore && (
+                                      <div className="flex items-center space-x-2">
+                                        <span className="text-slate-500 text-xs">CVSS</span>
+                                        <span className={`font-mono font-bold text-lg ${sc.text}`}>
+                                          {cve.cvssScore}
+                                        </span>
+                                        <span className="text-slate-600 text-xs">/10</span>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <p className="text-slate-300 text-sm leading-relaxed mb-3 line-clamp-3">
+                                  {cve.description}
+                                </p>
+
+                                <div className="flex flex-wrap gap-4 text-xs mb-3">
+                                  {cve.exploitabilityScore && (
+                                    <div>
+                                      <span className="text-slate-500">Exploitability: </span>
+                                      <span className="text-white font-mono font-semibold">{cve.exploitabilityScore}</span>
+                                    </div>
+                                  )}
+                                  {cve.impactScore && (
+                                    <div>
+                                      <span className="text-slate-500">Impact: </span>
+                                      <span className="text-white font-mono font-semibold">{cve.impactScore}</span>
+                                    </div>
+                                  )}
+                                  {cve.published && (
+                                    <div>
+                                      <span className="text-slate-500">Published: </span>
+                                      <span className="text-slate-300">{new Date(cve.published).toLocaleDateString()}</span>
+                                    </div>
+                                  )}
+                                </div>
+
+                                {cve.weaknesses && cve.weaknesses.length > 0 && (
+                                  <div className="flex flex-wrap gap-1.5 mb-3">
+                                    {cve.weaknesses.map((w, wi) => (
+                                      <span key={wi} className="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700">
+                                        {w}
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
+
+                                <div className="flex items-center justify-between pt-2 border-t border-white/5">
+                                  <div className="flex items-center space-x-1 text-[10px] text-slate-500">
+                                    <span className="font-bold uppercase tracking-wider">Found in:</span>
+                                    {cve.sources?.map((s, si) => (
+                                      <span key={si} className="bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">
+                                        {s.length > 35 ? s.substring(0, 32) + '...' : s}
+                                      </span>
+                                    ))}
+                                  </div>
+                                  <a
+                                    href={`https://nvd.nist.gov/vuln/detail/${cve.id}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-xs text-cyan-400 hover:text-cyan-300 flex items-center space-x-1"
+                                  >
+                                    <span>View on NVD</span>
+                                    <ChevronRight className="w-3 h-3" />
+                                  </a>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   <div>
                     <div className="flex justify-between items-center mb-4">

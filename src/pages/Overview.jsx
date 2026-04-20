@@ -18,6 +18,8 @@ const scrollbarStyles = `
   }
 `;
 
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 export default function Overview() {
   const navigate = useNavigate();
   const [stats, setStats] = useState({
@@ -42,7 +44,7 @@ export default function Overview() {
 
   async function fetchStats() {
     try {
-      const response = await fetch('http://localhost:5000/api/stats');
+      const response = await fetch(`${API}/api/stats`);
       if (response.ok) {
         const data = await response.json();
         setStats(data);
@@ -57,7 +59,7 @@ export default function Overview() {
 
   async function fetchFeeds() {
     try {
-      const response = await fetch('http://localhost:5000/api/feeds');
+      const response = await fetch(`${API}/api/feeds`);
       if (response.ok) {
         const data = await response.json();
         setThreatFeeds(data);

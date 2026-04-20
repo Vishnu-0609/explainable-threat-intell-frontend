@@ -4,6 +4,7 @@ import { Bell, ExternalLink, RefreshCw, Volume2, VolumeX, ShieldAlert, Check } f
 import sampleData from '../data/sample-data.json';
 
 const ALERT_SOUND_URL = 'https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3';
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 export default function Alerts() {
   const [alerts, setAlerts] = useState([]);
@@ -35,7 +36,7 @@ export default function Alerts() {
 
   async function fetchRules() {
     try {
-      const response = await fetch('http://localhost:5000/api/rules');
+      const response = await fetch(`${API}/api/rules`);
       if (response.ok) {
         const rules = await response.json();
         setBlockedIocs(new Set(rules.map(r => r.ioc)));
@@ -48,7 +49,7 @@ export default function Alerts() {
   async function handleBlock(e, alert) {
     e.stopPropagation();
     try {
-      const response = await fetch('http://localhost:5000/api/rules', {
+      const response = await fetch(`${API}/api/rules`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -70,7 +71,7 @@ export default function Alerts() {
   async function loadAlerts() {
     try {
       setLoading(true);
-      const response = await fetch('http://localhost:5000/api/alerts');
+      const response = await fetch(`${API}/api/alerts`);
       if (response.ok) {
         const data = await response.json();
         setAlerts(data);
